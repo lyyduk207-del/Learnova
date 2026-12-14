@@ -1,0 +1,614 @@
+<title>EDUVERSE xem trước</title>
+<meta name="claude:search" content="Bản xem trước giao diện của EDUVERSE, nền tảng giáo dục và quản lý tri thức tiếng Việt. Chuyển giữa các trang (landing, đăng nhập, bảng điều khiển, thư viện, khóa học, quản trị), đổi kích thước máy tính, máy tính bảng, điện thoại và ghi chú điểm cần sửa. Dữ liệu là minh họa. Phong cách pastel hồng, bo góc lớn, kiểu ứng dụng học tập thân thiện.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+/* Bố cục: thanh công cụ xem trước phía trên, khung ứng dụng thật (đổi được kích thước) ở giữa, ghi chú và nhật ký phía dưới. */
+:root {
+  /* Giao diện của trang xem trước (đổi theo chế độ sáng/tối) */
+  --c-bg: #f3eaee;
+  --c-surface: #ffffff;
+  --c-fg: #3f2f38;
+  --c-muted: #7d6571;
+  --c-line: #e3d3da;
+  --c-accent: #a85d74;
+  --c-accent-fg: #ffffff;
+  --c-chip: #f8e5e9;
+  /* Màu thật của ứng dụng EDUVERSE (không đổi theo chế độ tối vì ứng dụng hiện chỉ có giao diện sáng) */
+  --ev-pink: #f8e5e9; --ev-cream: #fff8f5; --ev-blush: #f1d4d9; --ev-mauve: #e9dce8;
+  --ev-plum: #5b4652; --ev-soft: #7d6571; --ev-accent: #c2748b; --ev-accent-dark: #a85d74;
+  --ev-ok: #2f8f5b; --ev-warn: #b7791f; --ev-bad: #c0392b; --ev-info: #2b6cb0;
+  --font: "Be Vietnam Pro", Inter, Nunito, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-bg: #1f171b; --c-surface: #2b2127; --c-fg: #f3e6eb; --c-muted: #c1a9b4;
+    --c-line: #432f39; --c-accent: #e3a1b5; --c-accent-fg: #2b1820; --c-chip: #3a2a32;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --c-bg: #1f171b; --c-surface: #2b2127; --c-fg: #f3e6eb; --c-muted: #c1a9b4;
+  --c-line: #432f39; --c-accent: #e3a1b5; --c-accent-fg: #2b1820; --c-chip: #3a2a32;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--c-bg); color: var(--c-fg); font-family: var(--font); font-size: 14px; line-height: 1.5;
+  padding-block: 16px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button, select, textarea, input { font: inherit; color: inherit; }
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- thanh công cụ xem trước ---------- */
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.bar h1 { font-size: 16px; margin: 0; font-weight: 800; letter-spacing: -.01em; }
+.ver { font-size: 12px; color: var(--c-muted); }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.group > .lbl { font-size: 12px; color: var(--c-muted); margin-right: 2px; }
+.chip {
+  border: 1.5px solid var(--c-line); background: var(--c-surface); color: var(--c-fg); border-radius: 999px;
+  padding: 6px 12px; min-height: 34px; cursor: pointer; font-weight: 600; font-size: 13px;
+}
+.chip:hover { border-color: var(--c-accent); }
+.chip[aria-pressed="true"], .chip[aria-current="page"] { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-accent-fg); }
+.chip:focus-visible, .ev button:focus-visible, .ev a:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+.notice {
+  background: var(--c-chip); border: 1.5px dashed var(--c-accent); border-radius: 12px; padding: 8px 12px; font-size: 13px;
+}
+.notice b { font-weight: 700; }
+
+/* ---------- khung thiết bị ---------- */
+.stage { display: flex; justify-content: center; }
+.frame {
+  --fh: min(78vh, 780px);
+  width: 100%; max-width: 1240px; height: var(--fh); overflow: auto; position: relative;
+  border: 2px solid var(--c-line); border-radius: 18px; background: var(--ev-cream); color: var(--ev-plum);
+  container-type: inline-size; container-name: app; transition: max-width .2s ease;
+}
+.frame[data-device="tablet"] { max-width: 768px; }
+.frame[data-device="mobile"] { max-width: 390px; }
+
+/* ---------- ứng dụng EDUVERSE bên trong khung ---------- */
+.ev { font-family: var(--font); color: var(--ev-plum); background: var(--ev-cream); min-height: 100%; }
+.ev h1, .ev h2, .ev h3, .ev p, .ev ul, .ev ol { margin: 0; padding: 0; }
+.ev ul, .ev ol { list-style: none; }
+.ev a { color: inherit; text-decoration: none; }
+.ev svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ev svg.i.s { width: 16px; height: 16px; }
+.shell { display: flex; min-height: var(--fh); }
+.sb {
+  display: none; flex-direction: column; gap: 4px; width: 256px; flex: none; position: sticky; top: 0; align-self: flex-start;
+  height: var(--fh); padding: 12px; background: #fff; border-right: 2px solid color-mix(in srgb, var(--ev-blush) 70%, transparent);
+}
+.sb.col { width: 76px; }
+.sb .logo { display: flex; align-items: center; gap: 8px; padding: 8px; font-weight: 800; font-size: 18px; }
+.sb nav { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.sb.col .logo span, .sb.col .nl span, .sb.col .collapse span { display: none; }
+.sb.col .nl, .sb.col .collapse { justify-content: center; }
+.nl {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 44px; border-radius: 16px;
+  font-weight: 600; font-size: 14px; color: var(--ev-plum); border: 0; background: none; width: 100%; cursor: pointer; text-align: left;
+}
+.nl:hover { background: var(--ev-pink); }
+.nl[aria-current="page"] { background: var(--ev-accent); color: #fff; }
+.nl[aria-disabled="true"] { opacity: .5; cursor: default; }
+.nl .w { margin-left: auto; font-size: 10px; background: rgba(255,255,255,.7); color: var(--ev-soft); padding: 1px 8px; border-radius: 999px; font-weight: 700; }
+.collapse { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; background: none; border-radius: 16px; color: var(--ev-soft); font-weight: 600; cursor: pointer; }
+.collapse:hover { background: var(--ev-pink); }
+.col-main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: var(--fh); }
+.top {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  background: color-mix(in srgb, var(--ev-cream) 92%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--ev-blush) 70%, transparent);
+  backdrop-filter: blur(6px);
+}
+.top .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.top .sp { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.icon-btn { border: 0; background: none; padding: 8px; border-radius: 12px; cursor: pointer; color: var(--ev-plum); display: grid; place-items: center; min-width: 40px; min-height: 40px; }
+.icon-btn:hover { background: var(--ev-pink); }
+.av { width: 36px; height: 36px; border-radius: 50%; background: var(--ev-mauve); display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.who { display: none; line-height: 1.2; }
+.who b { display: block; font-size: 13px; } .who small { color: var(--ev-soft); font-size: 11px; }
+.drawer { display: none; background: #fff; padding: 8px 12px; border-bottom: 2px solid var(--ev-blush); }
+.drawer.open { display: block; }
+.main { flex: 1; padding: 20px 16px 24px; }
+.main > .in { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.bnav {
+  position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff;
+  border-top: 2px solid color-mix(in srgb, var(--ev-blush) 70%, transparent); padding: 0 8px;
+}
+.bnav button { min-height: 56px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--ev-soft); cursor: pointer; border-radius: 12px; }
+.bnav button[aria-current="page"] { color: var(--ev-accent-dark); }
+
+@container app (min-width: 1024px) {
+  .sb { display: flex; } .menu-btn, .bnav, .top .brand, .drawer { display: none !important; }
+  .main { padding: 24px 24px 40px; } .who { display: block; }
+}
+@container app (min-width: 640px) { .who { display: block; } .main { padding: 24px; } }
+
+/* thành phần */
+.card { background: #fff; border: 2px solid color-mix(in srgb, var(--ev-blush) 70%, transparent); border-radius: 24px; padding: 20px; }
+.card.pink { background: var(--ev-pink); } .card.mauve { background: var(--ev-mauve); }
+.card h2, .h2 { font-size: 16px; font-weight: 800; }
+.page-h { display: flex; flex-direction: column; gap: 2px; } .page-h h1 { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+.muted { color: var(--ev-soft); } .sm { font-size: 13px; } .xs { font-size: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 16px;
+  font-weight: 700; font-size: 14px; border: 0; cursor: pointer; background: var(--ev-accent); color: #fff; box-shadow: 0 4px 0 0 var(--ev-accent-dark);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.btn:active { transform: translateY(2px); box-shadow: none; }
+.btn.sec { background: #fff; color: var(--ev-plum); border: 2px solid var(--ev-blush); box-shadow: 0 4px 0 0 var(--ev-blush); }
+.btn.ghost { background: none; box-shadow: none; color: var(--ev-plum); } .btn.ghost:hover { background: var(--ev-pink); }
+.btn.block { width: 100%; }
+.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; }
+.field .in-ctl { min-height: 48px; border: 2px solid var(--ev-blush); border-radius: 16px; background: #fff; padding: 0 14px; font-weight: 400; color: var(--ev-soft); display: flex; align-items: center; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--ev-mauve); }
+.pill.pk { background: var(--ev-pink); }
+.banner { border: 2px solid; border-radius: 16px; padding: 14px 16px; font-size: 14px; }
+.banner b { display: block; } .banner.info { background: #eff6ff; border-color: color-mix(in srgb, var(--ev-info) 40%, transparent); } .banner.info b { color: var(--ev-info); }
+.banner.warn { background: #fffbeb; border-color: color-mix(in srgb, var(--ev-warn) 40%, transparent); } .banner.warn b { color: var(--ev-warn); }
+.banner.ok { background: #f0fdf4; border-color: color-mix(in srgb, var(--ev-ok) 40%, transparent); } .banner.ok b { color: var(--ev-ok); }
+.bar-p { height: 12px; border-radius: 999px; background: var(--ev-mauve); overflow: hidden; } .bar-p > i { display: block; height: 100%; background: var(--ev-accent); border-radius: 999px; }
+.card.pink .bar-p { background: #fff; }
+.grid { display: grid; gap: 16px; } .grid > * { min-width: 0; }
+.g2 { grid-template-columns: minmax(0, 1fr); } .g3 { grid-template-columns: minmax(0, 1fr); } .gs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container app (min-width: 640px) { .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container app (min-width: 1024px) { .g3 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 96px; padding: 12px; border-radius: 16px; background: var(--ev-cream); font-weight: 700; font-size: 13px; text-align: center; }
+.tile:hover { background: var(--ev-mauve); } .tile small { font-size: 10px; font-weight: 600; color: var(--ev-soft); }
+.row { display: flex; align-items: center; gap: 12px; } .row.top-al { align-items: flex-start; } .grow { flex: 1; min-width: 0; }
+.ico { width: 44px; height: 44px; border-radius: 16px; background: var(--ev-mauve); display: grid; place-items: center; flex: none; }
+.trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.list > li { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--ev-blush) 60%, transparent); } .list > li:first-child { border-top: 0; }
+.mascot { flex: none; }
+@keyframes fl { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.float { animation: fl 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .float { animation: none; } .btn { transition: none; } .frame { transition: none; } }
+
+/* landing + auth */
+.lp-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; max-width: 1100px; margin: 0 auto; }
+.hero { position: relative; overflow: hidden; background: var(--ev-pink); }
+.hero .blob { position: absolute; border-radius: 50%; pointer-events: none; }
+.hero .in { position: relative; max-width: 1100px; margin: 0 auto; padding: 40px 16px; display: grid; gap: 24px; align-items: center; }
+.hero h1 { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
+.hero .badge { display: inline-block; background: #fff; color: var(--ev-accent-dark); font-weight: 700; font-size: 12px; padding: 4px 14px; border-radius: 999px; margin-bottom: 12px; }
+@container app (min-width: 700px) { .hero .in { grid-template-columns: 1fr 1fr; padding: 72px 24px; } .hero h1 { font-size: 46px; } }
+.feat { display: grid; gap: 16px; grid-template-columns: 1fr; max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+@container app (min-width: 560px) { .feat { grid-template-columns: repeat(2, 1fr); } }
+@container app (min-width: 960px) { .feat { grid-template-columns: repeat(4, 1fr); } }
+.auth { min-height: var(--fh); display: grid; place-items: center; padding: 32px 16px; position: relative; overflow: hidden; background: var(--ev-pink); }
+.auth .box { position: relative; width: 100%; max-width: 420px; background: #fff; border: 2px solid var(--ev-blush); border-radius: 24px; padding: 28px; box-shadow: 0 8px 0 0 var(--ev-blush); }
+
+/* ---------- ghi chú + nhật ký ---------- */
+.panel { background: var(--c-surface); border: 1.5px solid var(--c-line); border-radius: 14px; padding: 14px 16px; }
+.panel h2 { margin: 0 0 6px; font-size: 14px; font-weight: 800; }
+.two { display: grid; gap: 14px; grid-template-columns: 1fr; } @media (min-width: 820px) { .two { grid-template-columns: 1fr 1fr; } }
+textarea { width: 100%; min-height: 110px; resize: vertical; border: 1.5px solid var(--c-line); border-radius: 10px; background: var(--c-bg); padding: 10px; }
+.log li { margin-top: 8px; } .log b { font-weight: 700; } .log span { color: var(--c-muted); font-size: 12px; }
+summary { cursor: pointer; font-weight: 700; }
+</style>
+
+<div class="wrap">
+  <div class="bar">
+    <h1>EDUVERSE · bản xem trước</h1>
+    <span class="ver" id="ver"></span>
+  </div>
+  <p class="notice"><b>Đây là bản mô phỏng giao diện</b>, không phải ứng dụng chạy thật. Dữ liệu là minh họa. Đăng nhập, lưu tệp và phân quyền chỉ hoạt động khi bạn chạy mã nguồn với Supabase.</p>
+
+  <div class="bar" role="group" aria-label="Chọn trang">
+    <div class="group" id="pages"></div>
+  </div>
+  <div class="bar">
+    <div class="group" role="group" aria-label="Kích thước thiết bị"><span class="lbl">Thiết bị</span>
+      <button class="chip" data-dev="desktop" aria-pressed="true">Máy tính</button>
+      <button class="chip" data-dev="tablet" aria-pressed="false">Máy tính bảng</button>
+      <button class="chip" data-dev="mobile" aria-pressed="false">Điện thoại</button>
+    </div>
+    <div class="group" role="group" aria-label="Dữ liệu"><span class="lbl">Dữ liệu</span>
+      <button class="chip" data-sample="1" aria-pressed="true">Có dữ liệu mẫu</button>
+      <button class="chip" data-sample="0" aria-pressed="false">Trạng thái trống</button>
+    </div>
+  </div>
+
+  <div class="stage"><div class="frame" id="frame" data-device="desktop" tabindex="0" aria-label="Khung xem trước ứng dụng"></div></div>
+
+  <div class="two">
+    <section class="panel">
+      <h2>Ghi chú cần chỉnh sửa</h2>
+      <p class="ver" style="margin:0 0 8px">Ghi lại điều bạn thấy chưa ổn (ví dụ: "Thư viện, điện thoại: nút tải lên quá nhỏ"). Nhấn sao chép rồi dán vào cuộc trò chuyện để mình sửa. Ghi chú chỉ lưu trên trình duyệt của bạn.</p>
+      <label for="notes" class="ver">Ghi chú</label>
+      <textarea id="notes" placeholder="Trang · thiết bị · điều cần sửa"></textarea>
+      <div class="group" style="margin-top:8px">
+        <button class="chip" id="copy">Sao chép ghi chú</button>
+        <span class="ver" id="copied" role="status"></span>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Nhật ký thay đổi</h2>
+      <ol class="log" id="log" style="margin:0;padding-left:18px"></ol>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var VERSION = "Lần cập nhật 8 · bản hoàn thiện: flashcard theo lịch, phân tích câu hỏi, 2FA";
+  var CHANGELOG = [
+    ["Lần 8", "Bản hoàn thiện kế thừa gói zip của bạn: sửa lỗi build, chạy được cả 14 migration (89 kiểm tra DB đạt), CSP có nonce chặn thật, npm audit = 0. Mới: ôn flashcard theo lịch (Quên/Khó/Nhớ/Dễ), phân tích độ khó và độ phân biệt từng câu của đề, 2FA TOTP tùy chọn ở Cài đặt (chưa thử với Supabase thật), sao lưu/khôi phục, đo tải, tài liệu vận hành."],
+    ["Lần 7", "Canva Studio: tạo tệp PowerPoint (.pptx) từ dàn ý, chưa nối API Canva. Khóa học: sửa, xóa, đổi thứ tự chương và bài. Trang chủ lấy dữ liệu thật: tiến độ khóa học, bài thi đang làm dở, bài tập sắp đến hạn."],
+    ["Lần 6", "AI Studio: gia sư AI và soạn nháp câu hỏi qua AI Gateway (API tương thích OpenAI, dùng được Ollama cục bộ). Mặc định TẮT, giới hạn lượt mỗi giờ, không lưu nội dung hội thoại, AI không tự ghi dữ liệu. Thêm header bảo mật."],
+    ["Lần 5", "Lớp học (mã tham gia, bảng tin, giao bài, nộp bài, chấm điểm) và Góp ý & báo lỗi (gửi, theo dõi, quản trị xử lý). Sửa nhãn “Đợt N · chưa mở” còn sót trên mục đã làm xong. Đã kiểm thử trên Postgres thật."],
+    ["Lần 4", "Trung tâm khảo thí: ngân hàng câu hỏi 6 dạng, tạo đề, phòng thi có đồng hồ và tự lưu, chấm tự động, chấm tự luận, công bố đáp án theo chế độ. Đã kiểm thử trên Postgres thật."],
+    ["Lần 3", "Trung tâm học tập: khóa học, chương, bài học, ghi danh, tiến độ. Thêm cấu hình GitHub và Render."],
+    ["Lần 2", "Thư viện tri thức (tải lên, liên kết, tìm kiếm, thùng rác, phân loại) và quản lý người dùng."],
+    ["Lần 1", "Nền tảng: landing, đăng nhập, bảng điều khiển, quản trị, giao diện responsive, PWA."]
+  ];
+  var state = { page: "landing", device: "desktop", sample: true, collapsed: false, menu: false, pick: -1, revealed: true, flag: false };
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+
+  /* ---- biểu tượng ---- */
+  var P = {
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+    clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/>',
+    pres: '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v4M8 20h8"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14c2 .7 3.5 2.4 3.5 5"/>',
+    msg: '<path d="M4 4h16v12H8l-4 4z"/><path d="M12 8v3M12 13.5v.01"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    out: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
+    up: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    dl: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    chk: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+    circ: '<circle cx="12" cy="12" r="9"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    l: '<path d="M15 6l-6 6 6 6"/>', r: '<path d="M9 6l6 6-6 6"/>',
+    cl: '<path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/>', cr: '<path d="M13 6l6 6-6 6M5 6l6 6-6 6"/>'
+  };
+  function ic(n, s) { return '<svg class="i' + (s ? " s" : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>'; }
+
+  /* ---- mascot Edu (giống Mascot.tsx) ---- */
+  function mascot(size, mood, cls) {
+    var eyes = mood === "sleepy"
+      ? '<path d="M70 108 Q78 114 86 108" stroke="#5b4652" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M114 108 Q122 114 130 108" stroke="#5b4652" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+      : '<ellipse cx="78" cy="108" rx="7" ry="' + (mood === "thinking" ? 5 : 8) + '" fill="#5b4652"/><ellipse cx="122" cy="108" rx="7" ry="' + (mood === "thinking" ? 5 : 8) + '" fill="#5b4652"/><circle cx="80" cy="105" r="2.5" fill="#fff"/><circle cx="124" cy="105" r="2.5" fill="#fff"/>';
+    var mouth = mood === "thinking" ? "M92 134 H108" : "M90 130 Q100 140 110 130";
+    return '<svg class="mascot ' + (cls || "") + '" width="' + size + '" height="' + size + '" viewBox="0 0 200 200" role="img" aria-label="Edu, mascot của EDUVERSE">' +
+      '<path d="M52 78 L44 34 L88 62 Z" fill="#e9dce8"/><path d="M148 78 L156 34 L112 62 Z" fill="#e9dce8"/><path d="M56 70 L52 48 L74 62 Z" fill="#f1d4d9"/><path d="M144 70 L148 48 L126 62 Z" fill="#f1d4d9"/>' +
+      '<ellipse cx="100" cy="150" rx="46" ry="38" fill="#e9dce8"/><ellipse cx="100" cy="98" rx="64" ry="56" fill="#f8e5e9" stroke="#5b4652" stroke-width="3"/>' +
+      '<path d="M44 56 L100 30 L156 56 L100 80 Z" fill="#5b4652"/><path d="M72 70 V86 C72 98 128 98 128 86 V70 L100 82 Z" fill="#5b4652"/><line x1="156" y1="56" x2="164" y2="86" stroke="#c2748b" stroke-width="3"/><circle cx="164" cy="90" r="5" fill="#c2748b"/>' +
+      eyes + '<ellipse cx="62" cy="124" rx="9" ry="5.5" fill="#c2748b" opacity=".35"/><ellipse cx="138" cy="124" rx="9" ry="5.5" fill="#c2748b" opacity=".35"/><path d="M96 120 L104 120 L100 126 Z" fill="#c2748b"/>' +
+      '<path d="' + mouth + '" stroke="#5b4652" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<g stroke="#5b4652" stroke-width="2" stroke-linecap="round" opacity=".55"><line x1="40" y1="118" x2="58" y2="122"/><line x1="40" y1="130" x2="58" y2="128"/><line x1="160" y1="118" x2="142" y2="122"/><line x1="160" y1="130" x2="142" y2="128"/></g>' +
+      '<ellipse cx="78" cy="184" rx="16" ry="8" fill="#f1d4d9"/><ellipse cx="122" cy="184" rx="16" ry="8" fill="#f1d4d9"/></svg>';
+  }
+
+  /* ---- các trang (khớp cấu trúc trong mã nguồn) ---- */
+  var NAV = [
+    ["dashboard", "Trang chủ", "home", 1, true], ["library", "Thư viện", "book", 2, true, 1], ["learning", "Học tập", "cap", 2, true, 1],
+    ["exams", "Khảo thí", "clip", 2, true, 1], ["ai", "AI Studio", "spark", 3, 0, 1], ["canva", "Canva Studio", "pres", 3, 0, 1], ["community", "Cộng đồng", "users", 3, 0, 1],
+    ["feedback", "Góp ý & lỗi", "msg", 3, 0, 1], ["notifications", "Thông báo", "bell", 1], ["profile", "Hồ sơ", "user", 1], ["settings", "Cài đặt", "gear", 1], ["admin", "Quản trị", "shield", 1]
+  ];
+  var IN_PREVIEW = { dashboard: 1, library: 1, learning: 1, exams: 1, ai: 1, canva: 1, community: 1, feedback: 1, admin: 1 };
+  var PAGES = [
+    ["landing", "Landing"], ["login", "Đăng nhập"], ["dashboard", "Trang chủ"], ["library", "Thư viện"], ["learning", "Khóa học"],
+    ["course", "Chi tiết khóa học"], ["lesson", "Bài học"], ["admin", "Quản trị"], ["users", "Người dùng"],
+    ["exams", "Khảo thí"], ["bank", "Ngân hàng câu hỏi"], ["exam", "Tạo đề"], ["room", "Phòng thi"], ["result", "Kết quả"], ["grade", "Chấm bài"],
+    ["settings", "Cài đặt"], ["ai", "AI Studio"], ["canva", "Canva Studio"], ["community", "Lớp học"], ["class", "Chi tiết lớp"], ["assignment", "Chấm bài tập"], ["feedback", "Góp ý & lỗi"]
+  ];
+  var ACTIVE_NAV = { settings: "settings", course: "learning", lesson: "learning", users: "admin", bank: "exams", exam: "exams", room: "exams", result: "exams", grade: "exams", class: "community", assignment: "community" };
+
+  function banner(kind, title, text) { return '<div class="banner ' + kind + '"><b>' + title + '</b>' + (text ? '<span>' + text + '</span>' : '') + '</div>'; }
+  function head(t, sub) { return '<div class="page-h"><h1>' + t + '</h1>' + (sub ? '<p class="muted sm">' + sub + '</p>' : '') + '</div>'; }
+  function sampleTag() { return state.sample ? '' : ''; }
+
+  var V = {};
+  V.landing = function () {
+    var F = [["book", "Thư viện tri thức", "Lưu trữ và phân loại tài liệu theo cấu trúc phổ thông, đại học hoặc chủ đề mở."], ["cap", "Học tập", "Khóa học, bài học, tiến độ cùng XP, streak và huy hiệu gắn với hoạt động thật."], ["clip", "Khảo thí", "Ngân hàng câu hỏi, tạo đề nhiều mã đề, thi trực tuyến và chấm tự động."], ["spark", "Trợ lý AI", "Giải thích, tạo đề, soạn bài, có dẫn chiếu nguồn."], ["pres", "Canva Studio", "Biến tài liệu thành dàn ý và slide."], ["users", "Cộng đồng & lớp học", "Lớp học, nhóm, bài đăng, giao bài và nộp bài."], ["msg", "Góp ý & báo lỗi", "Gửi báo cáo, theo dõi xử lý."], ["shield", "An toàn", "Phân quyền phía máy chủ và nhật ký hoạt động."]];
+    return '<div class="ev"><header class="lp-head"><a class="row" style="font-weight:800;font-size:20px;gap:8px">' + mascot(40) + 'EDUVERSE</a><div class="row"><button class="btn ghost" data-go="login">Đăng nhập</button><button class="btn" data-go="login">Đăng ký</button></div></header>' +
+      '<section class="hero"><div class="blob" style="left:-80px;top:60px;width:240px;height:240px;background:rgba(233,220,232,.7)"></div><div class="blob" style="right:-60px;bottom:0;width:300px;height:300px;background:rgba(241,212,217,.7)"></div>' +
+      '<div class="in"><div><span class="badge">Nền tảng giáo dục & quản lý tri thức</span><h1>Lưu trữ, học tập, kiểm tra và sáng tạo, <span style="color:var(--ev-accent-dark)">một nơi duy nhất</span>.</h1><p class="muted" style="margin-top:14px;font-size:17px;max-width:480px">EDUVERSE giúp bạn gom tài liệu, xây khóa học, tạo đề thi và học cùng trợ lý AI, theo nhịp riêng của bạn.</p><div class="row" style="margin-top:22px;flex-wrap:wrap"><button class="btn" data-go="login">Bắt đầu miễn phí</button><button class="btn sec" data-go="login">Tôi đã có tài khoản</button></div></div>' +
+      '<div style="display:grid;place-items:center">' + mascot(240, "happy", "float") + '</div></div></section>' +
+      '<section style="padding:48px 0 32px"><h2 style="text-align:center;font-size:28px;font-weight:800;margin-bottom:24px">Mọi thứ cho hành trình học tập</h2><ul class="feat">' +
+      F.map(function (f) { return '<li class="card" style="padding:18px"><span class="ico" style="margin-bottom:12px">' + ic(f[0]) + '</span><h3 style="font-weight:800;font-size:16px">' + f[1] + '</h3><p class="muted sm" style="margin-top:4px">' + f[2] + '</p></li>'; }).join("") +
+      '</ul><p class="muted sm" style="text-align:center;max-width:560px;margin:20px auto 0;padding:0 16px">EDUVERSE đang được xây dựng theo từng đợt. Hiện đã có đăng nhập, phân quyền, bảng điều khiển, thư viện, khóa học, khảo thí, lớp học và góp ý; các phân hệ còn lại sẽ mở dần.</p></section>' +
+      '<footer class="muted sm" style="text-align:center;padding:20px;border-top:2px solid var(--ev-blush)">© 2026 EDUVERSE</footer></div>';
+  };
+
+  V.login = function () {
+    return '<div class="ev"><div class="auth"><div class="hero blob" style="position:absolute;left:-60px;top:40px;width:220px;height:220px;background:rgba(233,220,232,.7);border-radius:50%"></div><div style="position:absolute;right:-40px;bottom:30px;width:280px;height:280px;background:rgba(241,212,217,.7);border-radius:50%"></div>' +
+      '<div style="position:relative;width:100%;max-width:420px"><div class="row" style="justify-content:center;font-weight:800;font-size:20px;margin-bottom:16px">' + mascot(44) + 'EDUVERSE</div><div class="box" style="max-width:none">' +
+      '<h1 style="font-size:24px;font-weight:800">Chào mừng trở lại 👋</h1><p class="muted sm" style="margin:4px 0 16px">Đăng nhập để tiếp tục hành trình học tập.</p>' +
+      '<div style="margin-bottom:14px">' + banner("warn", "Chưa kết nối hệ thống xác thực", "Cần cấu hình Supabase trong .env.local để đăng nhập hoạt động. Xem README.") + '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:14px"><div class="field">Email<div class="in-ctl">ban@example.com</div></div><div class="field">Mật khẩu<div class="in-ctl">••••••••</div></div><button class="btn block">Đăng nhập</button></div>' +
+      '<p class="sm" style="text-align:center;margin-top:12px"><a class="muted" style="text-decoration:underline">Quên mật khẩu?</a></p><p class="sm muted" style="text-align:center;margin-top:16px">Chưa có tài khoản? <b style="color:var(--ev-accent-dark);text-decoration:underline">Đăng ký</b></p></div></div></div></div>';
+  };
+
+  function shell(inner) {
+    var active = ACTIVE_NAV[state.page] || state.page;
+    function link(n, label, withLabel) {
+      var cur = n[0] === active;
+      var dis = !IN_PREVIEW[n[0]];
+      return '<button class="nl" ' + (dis ? 'aria-disabled="true" title="Chưa có trong bản xem trước"' : 'data-go="' + n[0] + '"') + (cur ? ' aria-current="page"' : '') + ' title="' + n[1] + '">' + ic(n[2]) + (withLabel ? '<span>' + n[1] + '</span>' + (n[3] > 1 && !n[5] ? '<span class="w">Đợt ' + n[3] + '</span>' : '') : '') + '</button>';
+    }
+    var side = '<aside class="sb' + (state.collapsed ? " col" : "") + '" aria-label="Điều hướng chính"><div class="logo">' + mascot(40) + '<span>EDUVERSE</span></div><nav>' + NAV.map(function (n) { return link(n, n[1], true); }).join("") + '</nav><button class="collapse" id="collapse" aria-label="' + (state.collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên") + '">' + ic(state.collapsed ? "cr" : "cl") + '<span>Thu gọn</span></button></aside>';
+    var top = '<header class="top"><button class="icon-btn menu-btn" id="menu" aria-label="Mở menu" aria-expanded="' + state.menu + '">' + ic("menu") + '</button><span class="brand">' + mascot(32) + 'EDUVERSE</span><div class="sp"><div class="row" style="gap:8px"><span class="av">TA</span><span class="who"><b>Trần An</b><small>Super Admin</small></span></div><button class="icon-btn" aria-label="Đăng xuất" data-go="login">' + ic("out") + '</button></div></header>';
+    var drawer = '<nav class="drawer' + (state.menu ? " open" : "") + '" aria-label="Menu">' + NAV.map(function (n) { return link(n, n[1], true); }).join("") + '</nav>';
+    var bn = NAV.filter(function (n) { return n[4]; }).map(function (n) { return '<button data-go="' + n[0] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + ic(n[2]) + n[1] + '</button>'; }).join("") + '<button id="menu2">' + ic("menu") + 'Thêm</button>';
+    return '<div class="ev"><div class="shell">' + side + '<div class="col-main">' + top + drawer + '<main class="main"><div class="in">' + inner + '</div></main><nav class="bnav" aria-label="Điều hướng nhanh">' + bn + '</nav></div></div></div>';
+  }
+
+  V.dashboard = function () {
+    var S = [["book", "Thư viện tài liệu", "library", 2], ["cap", "Khóa học", "learning", 2], ["clip", "Khảo thí", "exams", 2], ["spark", "Trợ lý AI", "ai", 3], ["users", "Cộng đồng", "community", 3], ["shield", "Quản trị", "admin", 1]];
+    var notif = state.sample ? '<ul class="list" style="margin-top:8px"><li class="sm" style="font-weight:700">Bạn được ghi danh vào "Toán 12"</li><li class="sm" style="font-weight:700">Tài liệu "Đề cương Giải tích 1" đã tải lên</li></ul>' : '<p class="muted sm" style="margin-top:12px">Bạn không có thông báo chưa đọc.</p>';
+    return shell('<div class="card pink"><div class="row">' + mascot(88, "happy", "float") + '<div><p class="muted sm">Chủ nhật, 13 tháng 12, 2026</p><h1 style="font-size:28px;font-weight:800;line-height:1.2">Chào buổi sáng, An!</h1><p class="muted sm" style="margin-top:4px">Vai trò hiện tại: Super Admin</p></div></div></div>' +
+      '<div class="grid g3"><div class="card"><h2>Lối tắt</h2><ul class="grid gs" style="margin-top:12px">' + S.map(function (s) { return '<li><button class="tile" style="border:0;width:100%;cursor:pointer;color:inherit;font-family:inherit" data-go="' + s[2] + '">' + ic(s[0]) + s[1] + (s[3] > 1 ? '<small>Đợt ' + s[3] + (IN_PREVIEW[s[2]] ? '' : ' · chưa mở') + '</small>' : '') + '</button></li>'; }).join("") + '</ul></div>' +
+      '<div class="card"><div class="row"><h2 class="grow">Thông báo mới</h2><a class="xs" style="font-weight:700;color:var(--ev-accent-dark);text-decoration:underline">Xem tất cả</a></div>' + notif + '</div></div>' +
+      '<div class="grid g2"><div class="card"><h2>Tiến độ học tập</h2>' + (state.sample ? '<p class="sm" style="margin-top:12px;font-weight:700">Toán 12 · 4/10 bài</p><div class="bar-p" style="margin-top:6px"><i style="width:40%"></i></div>' : '<p class="muted sm" style="margin-top:12px">Chưa có dữ liệu. Biểu đồ tiến độ, XP và streak sẽ hiển thị khi bạn học.</p>') + '</div>' +
+      '<div class="card"><h2>Lịch học và lịch thi</h2><p class="muted sm" style="margin-top:12px">Chưa có sự kiện nào. Lịch sẽ lấy dữ liệu từ khóa học và kỳ thi khi hai phân hệ này được triển khai.</p></div></div>');
+  };
+
+  V.library = function () {
+    var docs = [["file", "Đề cương Giải tích 1", "De-cuong-giai-tich-1.pdf · 1,2 MB · Đại học › Toán › Giải tích", ["giải tích", "đề cương"], 1], ["file", "Bài giảng Xác suất, chương 2", "Xac-suat-c2.pptx · 3,8 MB", ["xác suất"], 1], ["link", "Slide Lịch sử 12 (Canva)", "canva.com · Phổ thông › Khối 12 › Lịch sử", ["lịch sử", "canva"], 0], ["file", "Bảng điểm lớp 12A", "bang-diem-12a.xlsx · 85 KB", [], 1]];
+    var list = state.sample ? '<ul style="display:flex;flex-direction:column;gap:12px">' + docs.map(function (d) {
+      return '<li class="card row top-al" style="padding:16px"><span class="ico">' + ic(d[0]) + '</span><div class="grow"><p class="trunc" style="font-weight:700">' + d[1] + '</p><p class="muted xs">' + d[2] + '</p>' + (d[3].length ? '<div class="tags">' + d[3].map(function (k) { return '<span class="pill pk">' + k + '</span>'; }).join("") + '</div>' : '') + '</div><div class="row" style="gap:0">' + (d[4] ? '<button class="icon-btn" aria-label="Tải xuống">' + ic("dl") + '</button>' : '<button class="icon-btn" aria-label="Mở liên kết">' + ic("link") + '</button>') + '<button class="icon-btn" aria-label="Chuyển vào thùng rác">' + ic("trash") + '</button></div></li>';
+    }).join("") + '</ul>' : '<div class="card pink row">' + mascot(80, "sleepy") + '<p class="sm">Thư viện của bạn còn trống. Hãy tải tệp đầu tiên lên nhé!</p></div>';
+    return shell('<div class="row" style="flex-wrap:wrap;align-items:flex-end;justify-content:space-between">' + head("Thư viện tri thức", "Tài liệu cá nhân của bạn. Chỉ bạn xem được.") + '<div class="row"><button class="btn" style="min-height:40px;padding:6px 16px">Tài liệu</button><button class="btn ghost" style="min-height:40px;padding:6px 16px">Thùng rác</button></div></div>' +
+      '<div class="row" style="flex-wrap:wrap"><div class="grow field" style="flex-basis:220px"><div class="in-ctl" style="min-height:44px;gap:8px">' + ic("search", 1) + 'Tìm theo tên, mô tả, từ khóa…</div></div><div class="in-ctl field" style="min-height:44px;border:2px solid var(--ev-blush);border-radius:16px;padding:0 14px;display:flex;align-items:center;background:#fff;color:var(--ev-soft);font-weight:400">Mọi phân loại</div><button class="btn sec" style="min-height:44px">Tìm</button></div>' +
+      '<div class="grid g3"><div>' + list + '</div><div style="display:flex;flex-direction:column;gap:16px"><div class="card"><h2 style="margin-bottom:12px">Thêm tài liệu</h2><div class="row" style="margin-bottom:12px"><button class="btn" style="min-height:40px;padding:6px 14px">' + ic("up", 1) + 'Tải tệp</button><button class="btn ghost" style="min-height:40px;padding:6px 14px">' + ic("link", 1) + 'Thêm liên kết</button></div>' +
+      '<div style="border:2px dashed var(--ev-blush);background:var(--ev-cream);border-radius:16px;padding:22px;text-align:center"><div style="color:var(--ev-accent-dark);display:grid;place-items:center">' + ic("up") + '</div><p class="sm" style="font-weight:700;margin-top:6px">Kéo thả tệp vào đây hoặc chọn từ máy</p><p class="muted xs" style="margin-top:4px">PDF, Word, PowerPoint, Excel, CSV, ảnh, video, âm thanh · tối đa 25 MB/tệp · 20 tệp/lần</p></div><button class="btn block" style="margin-top:14px">Tải lên</button></div>' +
+      '<div class="card"><h2 style="margin-bottom:8px">Cấu trúc phân loại</h2>' + (state.sample ? '<ul class="list sm"><li>Phổ thông › Khối 12 › Lịch sử <span class="muted xs">(Môn học)</span></li><li>Đại học › Toán › Giải tích <span class="muted xs">(Học phần)</span></li></ul>' : '<p class="muted sm">Chưa có mục phân loại nào. Hãy tạo mục đầu tiên bên dưới.</p>') + '</div></div></div>' +
+      banner("info", "Chưa có trong phiên bản này", "Xem trước tài liệu, tìm trong nội dung tệp, tải phiên bản mới, chia sẻ, nhập hàng loạt và gợi ý AI sẽ bổ sung ở các đợt sau."));
+  };
+
+  V.learning = function () {
+    var mine = state.sample ? '<ul class="grid g2"><li class="card" style="padding:18px"><p style="font-weight:800">Toán 12, Ôn thi tốt nghiệp</p><div class="bar-p" style="margin-top:12px"><i style="width:40%"></i></div><p class="muted xs" style="margin-top:4px">4/10 bài · 40%</p></li><li class="card" style="padding:18px"><p style="font-weight:800">Nhập môn Lập trình</p><div class="bar-p" style="margin-top:12px"><i style="width:0"></i></div><p class="muted xs" style="margin-top:4px">0/8 bài · 0%</p></li></ul>' : '<div class="card pink row">' + mascot(72, "thinking") + '<p class="sm">Bạn chưa ghi danh khóa học nào. Chọn một khóa học bên dưới để bắt đầu.</p></div>';
+    var cat = state.sample ? '<ul class="grid g2"><li class="card" style="padding:18px"><p class="row" style="font-weight:800;gap:8px">' + ic("book", 1) + 'Lịch sử Việt Nam hiện đại</p><p class="muted sm" style="margin-top:4px">Các mốc lớn từ 1945 đến nay, kèm câu hỏi ôn tập.</p></li><li class="card" style="padding:18px"><p class="row" style="font-weight:800;gap:8px">' + ic("book", 1) + 'Tiếng Anh giao tiếp A2</p><p class="muted sm" style="margin-top:4px">Hội thoại hằng ngày cho người mới bắt đầu.</p></li></ul>' : '<p class="muted sm">Hiện chưa có khóa học nào đang mở để ghi danh.</p>';
+    return shell(head("Trung tâm học tập", "Khóa học, bài học và tiến độ của bạn.") + '<section style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:18px;font-weight:800">Đang học</h2>' + mine + '</section>' +
+      '<section style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:18px;font-weight:800">Khóa học đang mở</h2>' + cat + '</section>' +
+      '<section class="card" style="margin-top:4px"><h2 style="margin-bottom:12px">Thẻ ghi nhớ (Flashcards)</h2>' + (state.sample ? '<button class="btn block" style="margin-bottom:12px;min-height:44px">' + ic("chk", 1) + 'Ôn tập hôm nay (3 thẻ đến hạn)</button><div class="card" style="background:var(--ev-cream);text-align:center;padding:24px"><p class="xs" style="font-weight:800;letter-spacing:.12em;color:var(--ev-accent);text-transform:uppercase">Mặt sau · đáp án</p><p style="font-size:16px;font-weight:800;margin:8px 0 16px">Hàm số đồng biến khi f′(x) ≥ 0 trên K</p><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px"><button class="btn sec" style="min-height:44px;padding:6px;color:var(--ev-danger,#c0392b)">Quên</button><button class="btn sec" style="min-height:44px;padding:6px">Khó</button><button class="btn" style="min-height:44px;padding:6px">Nhớ</button><button class="btn sec" style="min-height:44px;padding:6px">Dễ</button></div></div><p class="muted xs" style="margin-top:8px">Lịch ôn lặp lại ngắt quãng: thẻ nhớ tốt sẽ lùi ra 1 ngày → 3 ngày → lâu hơn; thẻ quên sẽ hiện lại sau 10 phút.</p>' : '<p class="muted sm">Chưa có thẻ ghi nhớ. Tạo thẻ đầu tiên ở bên dưới.</p>') + '</section>' +
+      '<section class="grid g3"><div style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:18px;font-weight:800">Khóa học tôi giảng dạy</h2>' + (state.sample ? '<div class="card row" style="padding:16px"><span class="grow" style="font-weight:700">Toán 12, Ôn thi tốt nghiệp</span><span class="pill">Đã xuất bản</span></div><div class="card row" style="padding:16px"><span class="grow" style="font-weight:700">Giải tích nâng cao</span><span class="pill">Bản nháp</span></div>' : '<p class="muted sm">Bạn chưa tạo khóa học nào.</p>') + '</div>' +
+      '<div class="card"><h2 style="margin-bottom:12px">Tạo khóa học mới</h2><div style="display:flex;flex-direction:column;gap:12px"><div class="field">Tên khóa học<div class="in-ctl"></div></div><div class="field">Mô tả<div class="in-ctl" style="min-height:76px"></div></div><button class="btn block">Tạo khóa học (bản nháp)</button></div></div></section>');
+  };
+
+  V.course = function () {
+    var outline = [["Chương 1: Hàm số", [["Khái niệm hàm số", 1], ["Đồng biến, nghịch biến", 1], ["Cực trị", 0]]], ["Chương 2: Mũ và logarit", [["Lũy thừa", 1], ["Hàm số mũ", 0]]]];
+    var body = state.sample ? outline.map(function (c) { return '<div class="card"><h2 style="margin-bottom:8px">' + c[0] + '</h2><ol>' + c[1].map(function (l) { return '<li><button class="nl" data-go="lesson" style="min-height:44px">' + ic(l[1] ? "chk" : "circ") + '<span style="' + (l[1] ? 'color:var(--ev-ok)' : '') + '">' + l[0] + '</span></button></li>'; }).join("") + '</ol></div>'; }).join("") : '<div class="card"><p class="muted sm">Khóa học này chưa có nội dung.</p></div>';
+    return shell('<div><a class="sm" style="font-weight:700;color:var(--ev-accent-dark);text-decoration:underline;cursor:pointer" data-go="learning">← Trung tâm học tập</a><div class="row" style="margin-top:4px;flex-wrap:wrap"><h1 style="font-size:24px;font-weight:800">Toán 12, Ôn thi tốt nghiệp</h1><span class="pill">Đã xuất bản</span></div><p class="muted sm" style="margin-top:8px;max-width:620px">Hệ thống kiến thức trọng tâm và bài tập theo từng chuyên đề.</p><p class="muted xs" style="margin-top:4px">' + (state.sample ? 24 : 0) + ' học viên đã ghi danh</p></div>' +
+      '<div class="grid g3"><div style="display:flex;flex-direction:column;gap:16px">' + (state.sample ? '<div class="card pink"><div class="row" style="flex-wrap:wrap"><div class="grow"><p style="font-weight:800">3/5 bài · 60%</p><div class="bar-p" style="margin-top:8px"><i style="width:60%"></i></div></div><button class="btn" data-go="lesson">' + ic("play", 1) + 'Học tiếp</button></div></div>' : '') + body + '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:16px"><div class="card"><h2 style="margin-bottom:8px">Trạng thái khóa học</h2><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn sec" style="min-height:40px;padding:6px 12px;font-size:12px">Bản nháp</button><button class="btn" style="min-height:40px;padding:6px 12px;font-size:12px;box-shadow:none">Đã xuất bản</button><button class="btn sec" style="min-height:40px;padding:6px 12px;font-size:12px">Đã lưu trữ</button></div><p class="muted xs" style="margin-top:8px">Chỉ khóa học “Đã xuất bản” mới hiển thị cho học viên. Xuất bản là thao tác do bạn quyết định.</p></div>' +
+      '<div class="card"><h2 style="margin-bottom:12px">Thêm chương</h2><div style="display:flex;flex-direction:column;gap:12px"><div class="field">Tên chương<div class="in-ctl"></div></div><button class="btn sec block">Thêm chương</button></div></div>' +
+      '<div class="card"><h2 style="margin-bottom:12px">Thêm bài học</h2><div style="display:flex;flex-direction:column;gap:12px"><div class="field">Tên bài học<div class="in-ctl"></div></div><div class="field">Nội dung (văn bản thường)<div class="in-ctl" style="min-height:96px"></div></div><button class="btn sec block">Thêm bài học</button></div></div></div></div>');
+  };
+
+  V.lesson = function () {
+    return shell('<div style="max-width:760px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:20px"><div><a class="sm" style="font-weight:700;color:var(--ev-accent-dark);text-decoration:underline;cursor:pointer" data-go="course">← Toán 12, Ôn thi tốt nghiệp</a><h1 style="font-size:24px;font-weight:800;margin-top:4px">Đồng biến, nghịch biến</h1></div>' +
+      '<div class="card"><div style="white-space:pre-wrap;line-height:1.75;font-size:16px">' + (state.sample ? "Hàm số y = f(x) đồng biến trên khoảng K nếu với mọi x1 < x2 thuộc K thì f(x1) < f(x2).\n\nCách xét tính đơn điệu:\n1. Tìm tập xác định.\n2. Tính đạo hàm f'(x) và xét dấu.\n3. Lập bảng biến thiên và kết luận." : "Bài học này chưa có nội dung văn bản.") + '</div><p class="sm" style="margin-top:14px;font-weight:700;color:var(--ev-accent-dark);text-decoration:underline">Mở liên kết kèm theo</p></div>' +
+      '<div><button class="btn">' + ic("chk", 1) + 'Đánh dấu đã học xong</button></div>' +
+      '<nav class="row" style="justify-content:space-between" aria-label="Chuyển bài"><a class="row sm" style="font-weight:700;min-height:44px;cursor:pointer;gap:4px">' + ic("l", 1) + 'Khái niệm hàm số</a><a class="row sm" style="font-weight:700;min-height:44px;cursor:pointer;gap:4px">Cực trị' + ic("r", 1) + '</a></nav></div>');
+  };
+
+  V.admin = function () {
+    var logs = state.sample ? '<ul class="list sm"><li class="row"><b class="grow">profile.privilege_changed</b><span class="muted xs">13/12/2026 09:12</span></li><li class="row"><b class="grow">profile.privilege_changed</b><span class="muted xs">12/12/2026 21:40</span></li></ul>' : '<p class="muted sm" style="margin-top:12px">Chưa có hoạt động nào được ghi nhận.</p>';
+    return shell(head("Bảng điều khiển Super Admin", "Số liệu lấy trực tiếp từ cơ sở dữ liệu.") +
+      '<div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))"><div class="card"><p class="muted sm">Tổng người dùng</p><p style="font-size:30px;font-weight:800">' + (state.sample ? 38 : 1) + '</p></div><div class="card"><p class="muted sm">Tài khoản bị khóa</p><p style="font-size:30px;font-weight:800">' + (state.sample ? 2 : 0) + '</p></div><div class="card"><p class="muted sm">Phân hệ đã mở</p><p style="font-size:30px;font-weight:800">Đợt 2</p></div></div>' +
+      '<div class="grid g3"><div class="card"><h2>Nhật ký hoạt động gần đây</h2>' + logs + '</div><div class="card"><h2 style="margin-bottom:8px">Quản lý</h2><ul style="display:flex;flex-direction:column;gap:8px"><li><button class="nl" style="background:var(--ev-cream)" data-go="users">' + ic("users", 1) + 'Người dùng</button></li><li class="row sm" style="background:var(--ev-cream);padding:10px 12px;border-radius:12px;font-weight:600">' + ic("book", 1) + 'Nhật ký <span class="muted xs" style="margin-left:auto">Chưa có màn hình</span></li><li class="row sm" style="background:var(--ev-cream);padding:10px 12px;border-radius:12px;font-weight:600">' + ic("gear", 1) + 'Cài đặt hệ thống <span class="muted xs" style="margin-left:auto">Chưa có màn hình</span></li></ul></div></div>' +
+      banner("info", "Cấp quyền Super Admin", "Tài khoản đầu tiên cần được nâng thành Super Admin bằng SQL (xem README). Người dùng không thể tự nâng quyền."));
+  };
+
+  V.users = function () {
+    var U = [["Trần An", "Super Admin", "active", 1], ["Nguyễn Minh Anh", "Giáo viên", "active", 0], ["Lê Thu Hà", "Học viên", "active", 0], ["Phạm Quốc Bảo", "Học viên", "locked", 0]];
+    var rows = state.sample ? U.map(function (u) {
+      return '<li class="row" style="padding:14px 16px;flex-wrap:wrap;gap:8px 12px"><div class="grow" style="min-width:160px"><p class="trunc" style="font-weight:700">' + u[0] + (u[3] ? ' <span class="muted xs">· bạn</span>' : '') + '</p><p class="muted xs">Tham gia 02/12/2026</p></div><div class="row" style="flex-wrap:wrap;gap:8px"><span class="in-ctl" style="min-height:40px;border:2px solid var(--ev-blush);border-radius:12px;padding:0 10px;background:#fff;font-size:13px;opacity:' + (u[3] ? .5 : 1) + '">' + u[1] + '</span><span class="in-ctl" style="min-height:40px;border:2px solid var(--ev-blush);border-radius:12px;padding:0 10px;background:#fff;font-size:13px;opacity:' + (u[3] ? .5 : 1) + '">' + (u[2] === "locked" ? "Khóa" : "Hoạt động") + '</span><button class="btn sec" style="min-height:36px;padding:4px 12px;font-size:12px" ' + (u[3] ? 'disabled style="opacity:.5"' : '') + '>Lưu</button></div></li>';
+    }).join("") : '<li style="padding:20px" class="muted sm">Chưa có người dùng nào.</li>';
+    return shell('<div><a class="sm" style="font-weight:700;color:var(--ev-accent-dark);text-decoration:underline;cursor:pointer" data-go="admin">← Quản trị</a><h1 style="font-size:24px;font-weight:800;margin-top:4px">Quản lý người dùng</h1><p class="muted sm">Bạn không thể đổi quyền của chính mình. Chỉ Super Admin được thay đổi vai trò quản trị. Mọi thay đổi được ghi vào nhật ký.</p></div><div class="card" style="padding:0"><ul class="list">' + rows + '</ul></div>');
+  };
+
+  function soon(title, ic0, wave, items) {
+    return function () {
+      return shell('<div class="row"><span class="ico" style="width:48px;height:48px">' + ic(ic0) + '</span>' + head(title) + '</div>' + banner("info", "Phân hệ này thuộc Đợt " + wave + " và chưa được triển khai", "Trang chưa có chức năng hoạt động nên không hiển thị dữ liệu hay nút thao tác.") +
+        '<div class="card pink row" style="flex-wrap:wrap">' + mascot(96, "thinking", "float") + '<div class="grow" style="min-width:200px"><h2>Sẽ có trong phân hệ này</h2><ul style="margin-top:8px;list-style:disc;padding-left:18px" class="sm">' + items.map(function (i) { return '<li>' + i + '</li>'; }).join("") + '</ul></div></div>');
+    };
+  }
+
+  var FLD = function (l, v, h) { return '<div class="field">' + l + '<div class="in-ctl" style="' + (h ? 'min-height:' + h + 'px;align-items:flex-start;padding-top:10px' : '') + '">' + (v || '') + '</div></div>'; };
+  var BACK = function (to, label) { return '<a class="sm" style="font-weight:700;color:var(--ev-accent-dark);text-decoration:underline;cursor:pointer" data-go="' + to + '">← ' + label + '</a>'; };
+  var TYPES = { single: "Trắc nghiệm một đáp án", multiple: "Nhiều đáp án", true_false: "Đúng/Sai", fill_blank: "Điền khuyết", essay: "Tự luận", matching: "Ghép đôi" };
+
+  V.exams = function () {
+    var open = state.sample ? '<ul class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">' +
+      '<li><div class="card" style="cursor:pointer" data-go="exam"><p style="font-weight:800">Kiểm tra giữa kỳ Toán 12</p><p class="muted xs" style="margin-top:4px">45 phút · tối đa 2 lượt · Đang mở</p><p class="sm" style="margin-top:8px;font-weight:700;color:var(--ev-warn)">Đang làm dở — bấm để tiếp tục</p></div></li>' +
+      '<li><div class="card" style="cursor:pointer" data-go="exam"><p style="font-weight:800">Ôn tập Hàm số</p><p class="muted xs" style="margin-top:4px">30 phút · tối đa 3 lượt · Đang mở</p><p class="sm" style="margin-top:8px">Lần gần nhất: 8,5/10 điểm</p></div></li></ul>'
+      : '<div class="card pink row">' + mascot(72, "thinking") + '<p class="sm">Hiện chưa có đề thi nào đang mở.</p></div>';
+    var mine = state.sample ? '<ul class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><li><div class="card" style="cursor:pointer" data-go="exam"><p style="font-weight:800">Kiểm tra giữa kỳ Toán 12</p><p class="muted xs" style="margin-top:4px">Đang mở · 45 phút</p></div></li><li><div class="card" style="cursor:pointer" data-go="exam"><p style="font-weight:800">Đề thi thử số 3</p><p class="muted xs" style="margin-top:4px">Bản nháp · 60 phút</p></div></li></ul>' : '<p class="muted sm">Bạn chưa tạo đề thi nào.</p>';
+    return shell(head("Trung tâm khảo thí", "Làm bài thi trực tuyến, xem kết quả và quản lý đề thi.") +
+      '<h2 style="font-size:18px;font-weight:800">Đề thi dành cho bạn</h2>' + open +
+      '<h2 style="font-size:18px;font-weight:800">Đề thi của tôi</h2>' + mine +
+      '<div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="card"><h2 style="margin-bottom:12px">Tạo đề thi mới</h2><div style="display:flex;flex-direction:column;gap:12px">' + FLD("Tên đề thi") + FLD("Mô tả / hướng dẫn làm bài", "", 72) +
+      '<div class="grid gs">' + FLD("Thời gian (phút)", "45") + FLD("Số lượt tối đa", "1") + '</div>' + FLD("Khi nào học viên được xem đáp án đúng?", "Ngay sau khi nộp bài") +
+      '<label class="row sm" style="font-weight:700;gap:8px"><input type="checkbox" checked disabled> Xáo trộn thứ tự câu hỏi</label><label class="row sm" style="font-weight:700;gap:8px"><input type="checkbox" checked disabled> Xáo trộn thứ tự phương án</label><button class="btn block">Tạo đề thi (bản nháp)</button></div></div>' +
+      '<div style="display:flex;flex-direction:column;gap:16px"><div class="card"><h2>Ngân hàng câu hỏi</h2><ul class="list sm" style="margin-top:8px">' + (state.sample ? '<li><a data-go="bank" style="font-weight:700;color:var(--ev-accent-dark);text-decoration:underline;cursor:pointer">Toán 12, Hàm số</a></li><li><a data-go="bank" style="font-weight:700;color:var(--ev-accent-dark);text-decoration:underline;cursor:pointer">Toán 12, Mũ và logarit</a></li>' : '<li class="muted">Chưa có ngân hàng nào.</li>') + '</ul></div>' +
+      '<div class="card"><h2 style="margin-bottom:12px">Tạo ngân hàng mới</h2><div style="display:flex;flex-direction:column;gap:12px">' + FLD("Tên ngân hàng câu hỏi") + '<button class="btn block">Tạo ngân hàng</button></div></div></div></div>');
+  };
+
+  V.bank = function () {
+    var Q = [["Cho hàm số y = x³ − 3x. Hàm số đồng biến trên khoảng nào?", "single", "Thông hiểu", 1], ["Chọn các mệnh đề đúng về cực trị của hàm số.", "multiple", "Vận dụng", 1], ["Hàm số y = |x| có đạo hàm tại x = 0.", "true_false", "Nhận biết", 0.5], ["Giá trị lớn nhất của y = −x² + 4x trên R là ___ .", "fill_blank", "Thông hiểu", 1], ["Trình bày các bước khảo sát và vẽ đồ thị hàm số bậc ba.", "essay", "Vận dụng cao", 3]];
+    var list = state.sample ? Q.map(function (q) { return '<li><div class="card" style="padding:14px"><div class="row" style="align-items:flex-start;gap:12px"><div class="grow" style="min-width:0"><p class="sm" style="font-weight:600">' + q[0] + '</p><p class="muted xs" style="margin-top:4px">' + TYPES[q[1]] + ' · ' + q[2] + ' · ' + q[3] + ' điểm</p></div><button class="icon-btn" aria-label="Xóa câu hỏi" style="color:var(--ev-bad)">' + ic("x") + '</button></div></div></li>'; }).join("") : '<li><div class="card pink"><p class="sm">Ngân hàng này chưa có câu hỏi. Hãy thêm câu đầu tiên ở khung bên cạnh.</p></div></li>';
+    return shell('<div>' + BACK("exams", "Trung tâm khảo thí") + '<h1 style="font-size:24px;font-weight:800;margin-top:4px">Toán 12, Hàm số</h1><p class="muted xs" style="margin-top:4px">' + (state.sample ? 5 : 0) + ' câu hỏi</p></div>' +
+      '<div class="grid g3"><div style="display:flex;flex-direction:column;gap:10px"><ul style="display:flex;flex-direction:column;gap:10px">' + list + '</ul><p class="muted xs">Xóa một câu khỏi ngân hàng không làm mất câu đó trong các đề thi đã dùng nó.</p></div>' +
+      '<div class="card"><h2 style="margin-bottom:12px">Thêm câu hỏi</h2><div style="display:flex;flex-direction:column;gap:12px">' + FLD("Loại câu hỏi", "Trắc nghiệm một đáp án") + FLD("Nội dung câu hỏi", "", 72) +
+      '<div class="field">Phương án<div class="in-ctl" style="min-height:110px;align-items:flex-start;padding-top:10px;font-family:monospace;font-size:13px;white-space:pre">Hàm số tăng trên (−∞; −1)\n*Hàm số giảm trên (−1; 1)\nHàm số tăng trên (−1; 1)</div><span class="muted xs" style="font-weight:400">Mỗi dòng một phương án. Đặt dấu * trước phương án đúng (chỉ một).</span></div>' +
+      '<div class="grid gs">' + FLD("Mức độ", "Thông hiểu") + FLD("Điểm", "1") + '</div>' + FLD("Giải thích đáp án (hiện sau khi được phép xem)", "", 56) + '<button class="btn block">Thêm câu hỏi</button></div></div></div>');
+  };
+
+  V.exam = function () {
+    var inExam = state.sample ? '<ol style="display:flex;flex-direction:column;gap:8px;margin-top:12px">' + [["Cho hàm số y = x³ − 3x. Hàm số đồng biến trên khoảng nào?", "Trắc nghiệm một đáp án", 1], ["Hàm số y = |x| có đạo hàm tại x = 0.", "Đúng/Sai", 0.5], ["Trình bày các bước khảo sát hàm bậc ba.", "Tự luận", 3]].map(function (q, i) { return '<li class="row" style="background:var(--ev-cream);padding:12px;border-radius:16px;align-items:flex-start;gap:12px"><div class="grow" style="min-width:0"><p class="sm" style="font-weight:600">' + (i + 1) + '. ' + q[0] + '</p><p class="muted xs">' + q[1] + ' · ' + q[2] + ' điểm</p></div><button class="btn ghost" style="min-height:36px;padding:4px 12px;font-size:12px;color:var(--ev-bad)">Bỏ</button></li>'; }).join("") + '</ol>' : '<p class="muted sm" style="margin-top:12px">Đề thi chưa có câu hỏi.</p>';
+    return shell('<div>' + BACK("exams", "Trung tâm khảo thí") + '<div class="row" style="margin-top:4px;flex-wrap:wrap"><h1 style="font-size:24px;font-weight:800">Kiểm tra giữa kỳ Toán 12</h1><span class="pill">Bản nháp</span></div><p class="muted xs" style="margin-top:8px">45 phút · tối đa 2 lượt · công bố đáp án ngay sau khi nộp bài</p></div>' +
+      '<div class="grid g3"><div style="display:flex;flex-direction:column;gap:16px;grid-column:span 2"><div class="card"><h2>Câu hỏi trong đề (' + (state.sample ? 3 : 0) + ' câu · ' + (state.sample ? "4,5" : 0) + ' điểm)</h2>' + inExam + '</div>' +
+      '<div class="card"><h2>Thêm câu hỏi từ ngân hàng</h2><ul class="list sm" style="margin-top:8px"><li class="row" style="gap:10px"><div class="grow" style="min-width:0"><p>Chọn các mệnh đề đúng về cực trị của hàm số.</p><p class="muted xs">Nhiều đáp án · Vận dụng</p></div><span class="in-ctl" style="min-height:40px;width:64px;border:2px solid var(--ev-blush);border-radius:12px;padding:0 8px;background:#fff">1</span><button class="btn sec" style="min-height:40px;padding:4px 14px;font-size:13px">Thêm</button></li></ul></div></div>' +
+      '<div style="display:flex;flex-direction:column;gap:16px"><div class="card pink"><h2 style="margin-bottom:12px">Trạng thái đề thi</h2><button class="btn">Xuất bản đề thi</button><p class="muted xs" style="margin-top:8px">Sau khi xuất bản không thể đổi danh sách câu hỏi, thời gian hay số lượt.</p></div>' +
+      '<div class="card"><h2 style="margin-bottom:12px">Thêm ngẫu nhiên</h2><div style="display:flex;flex-direction:column;gap:12px">' + FLD("Ngân hàng câu hỏi", "Toán 12, Hàm số") + '<div class="grid gs">' + FLD("Mức độ", "Tất cả") + FLD("Số câu", "5") + '</div><button class="btn sec block">Thêm câu ngẫu nhiên</button></div></div>' +
+      '<div class="card"><h2>Chấm bài và kết quả</h2><p class="muted sm" style="margin:8px 0 12px">Xem lượt làm, chấm câu tự luận và số lần rời trang.</p><button class="btn sec" data-go="grade">Mở bảng chấm bài</button></div>' +
+      '<div class="card pink"><h2>Làm thử đề thi</h2><p class="muted sm" style="margin:8px 0 12px">Chỉ khi đề đã xuất bản.</p><button class="btn" data-go="room">Bắt đầu làm bài</button></div></div></div>');
+  };
+
+  V.room = function () {
+    var opts = ["Hàm số đồng biến trên (−∞; −1) và (1; +∞)", "Hàm số đồng biến trên (−1; 1)", "Hàm số nghịch biến trên (−∞; −1)", "Hàm số nghịch biến trên (1; +∞)"];
+    var done = [1, 1, 1, 0, 0, 1, 0, 0, 0, 0];
+    var nav = done.map(function (d, i) { var on = d || (i === 3 && state.pick >= 0); return '<li><button style="position:relative;min-height:44px;width:100%;border-radius:12px;font-weight:700;border:2px solid ' + (on ? 'var(--ev-accent)' : 'var(--ev-blush)') + ';background:' + (on ? 'rgba(194,116,139,.15)' : '#fff') + ';' + (i === 3 ? 'box-shadow:0 0 0 2px var(--ev-plum)' : '') + '">' + (i + 1) + (i === 5 ? '<span style="position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--ev-warn)"></span>' : '') + '</button></li>'; }).join("");
+    var answered = done.reduce(function (a, b) { return a + b; }, 0) + (state.pick >= 0 ? 1 : 0);
+    return shell('<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--ev-cream);border:2px solid var(--ev-blush);border-radius:16px;padding:12px 16px"><div style="min-width:0"><h1 class="trunc" style="font-size:18px;font-weight:800">Kiểm tra giữa kỳ Toán 12</h1><p class="muted xs">' + (state.pick >= 0 ? "Đã lưu tự động" : "Đã lưu tự động") + '</p></div><div role="timer" aria-label="Thời gian còn lại" style="background:var(--ev-mauve);border-radius:16px;padding:8px 16px;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">42:17</div></div>' +
+      '<p class="muted xs">Bản xem trước: đồng hồ đứng yên. Trong ứng dụng thật, đồng hồ tính theo giờ máy chủ và tự nộp bài khi hết giờ.</p>' +
+      '<div class="row sm muted" style="flex-wrap:wrap;gap:8px"><span class="pill" style="border:2px solid var(--ev-blush);background:#fff;color:var(--ev-plum)">⛶ Toàn màn hình</span><span class="xs">Hệ thống chỉ ghi lại số lần bạn rời khỏi trang (0 lần trong phiên này) để giáo viên tham khảo. Đây không phải biện pháp chống gian lận tuyệt đối.</span></div>' +
+      '<div class="grid g3"><div class="card" style="grid-column:span 2"><div class="row" style="justify-content:space-between;align-items:flex-start"><p class="sm muted" style="font-weight:700">Câu 4/10 · 1 điểm</p><button class="btn sec" data-flag="1" style="min-height:44px;padding:4px 12px;font-size:12px' + (state.flag ? ';border-color:var(--ev-warn);color:var(--ev-warn)' : '') + '">⚑ ' + (state.flag ? "Đã đánh dấu" : "Đánh dấu xem lại") + '</button></div>' +
+      '<p style="font-weight:600;font-size:16px;margin-top:12px">Cho hàm số y = x³ − 3x. Mệnh đề nào sau đây đúng?</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">' +
+      opts.map(function (o, i) { var on = state.pick === i; return '<button data-pick="' + i + '" class="sm" style="text-align:left;min-height:44px;display:flex;gap:12px;align-items:center;padding:8px 12px;border-radius:16px;border:2px solid ' + (on ? 'var(--ev-accent)' : 'var(--ev-blush)') + ';background:' + (on ? 'rgba(194,116,139,.1)' : '#fff') + '"><span aria-hidden="true">' + (on ? "◉" : "○") + '</span>' + o + '</button>'; }).join("") + '</div>' +
+      '<div class="row" style="justify-content:space-between;margin-top:20px"><button class="btn sec">Câu trước</button><button class="btn sec">Câu sau</button></div></div>' +
+      '<div class="card"><p class="sm" style="font-weight:700">Đã trả lời ' + answered + '/10</p><ol style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0">' + nav + '</ol><button class="btn block" data-go="result">Nộp bài</button></div></div>');
+  };
+
+  V.result = function () {
+    var rv = state.revealed;
+    var toggle = '<div class="row sm" style="flex-wrap:wrap;gap:8px"><span class="muted">Chế độ công bố của đề thi:</span><button class="chip" data-reveal="1" aria-pressed="' + rv + '">Ngay sau khi nộp</button><button class="chip" data-reveal="0" aria-pressed="' + !rv + '">Không công bố</button></div>';
+    function opt(t, chosen, correct) { var good = rv && correct; return '<li class="sm" style="border:2px solid ' + (good ? 'var(--ev-ok)' : chosen ? 'var(--ev-accent)' : 'rgba(241,212,217,.6)') + ';background:' + (good ? '#f0fdf4' : chosen ? 'rgba(194,116,139,.1)' : '#fff') + ';border-radius:12px;padding:8px 12px">' + (chosen ? "● " : "○ ") + t + (good ? ' <b style="color:var(--ev-ok);font-size:12px;margin-left:8px">Đáp án đúng</b>' : '') + '</li>'; }
+    return shell('<div>' + BACK("exam", "Kiểm tra giữa kỳ Toán 12") + '<h1 style="font-size:24px;font-weight:800;margin-top:4px">Kết quả lượt 1</h1></div>' + toggle +
+      '<div class="card pink"><p class="sm muted">Tổng điểm</p><p style="font-size:40px;font-weight:800">' + (state.sample ? "3" : "0") + '<span style="font-size:20px;color:var(--ev-soft)"> / 4,5</span></p><p class="sm" style="margin-top:8px;font-weight:700;color:var(--ev-warn)">Còn 1 câu tự luận đang chờ giáo viên chấm. Điểm tổng sẽ cập nhật sau.</p></div>' +
+      (rv ? '' : banner("info", "Đáp án đúng chưa được công bố", "Giáo viên đã chọn không công bố đáp án cho đề thi này. Học viên vẫn thấy điểm của mình.")) +
+      '<div class="card" style="padding:16px"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><p class="sm" style="font-weight:600">1. Cho hàm số y = x³ − 3x. Hàm số đồng biến trên khoảng nào?</p>' + (rv ? '<span class="pill" style="background:#f0fdf4;color:var(--ev-ok)">✓ 1/1</span>' : '') + '</div><p class="muted xs" style="margin-top:4px">Trắc nghiệm một đáp án</p><ul style="display:flex;flex-direction:column;gap:4px;margin-top:12px">' + opt("(−∞; −1) và (1; +∞)", true, true) + opt("(−1; 1)", false, false) + '</ul>' + (rv ? '<p class="sm" style="margin-top:12px;background:var(--ev-mauve);padding:12px;border-radius:16px"><b>Giải thích: </b>y′ = 3x² − 3 > 0 khi |x| > 1.</p>' : '') + '</div>' +
+      '<div class="card" style="padding:16px"><p class="sm" style="font-weight:600">2. Hàm số y = |x| có đạo hàm tại x = 0.</p><p class="muted xs" style="margin-top:4px">Đúng/Sai</p><ul style="display:flex;flex-direction:column;gap:4px;margin-top:12px">' + opt("Đúng", true, false) + opt("Sai", false, true) + '</ul></div>' +
+      '<div class="card" style="padding:16px"><p class="sm" style="font-weight:600">3. Trình bày các bước khảo sát hàm bậc ba.</p><p class="muted xs" style="margin-top:4px">Tự luận</p><p class="sm" style="margin-top:12px;background:var(--ev-cream);padding:12px;border-radius:16px">Tìm tập xác định, tính đạo hàm, lập bảng biến thiên rồi vẽ đồ thị…</p><p class="xs" style="margin-top:4px;font-weight:700;color:var(--ev-warn)">Đang chờ giáo viên chấm.</p></div>');
+  };
+
+  V.grade = function () {
+    var rows = state.sample ? [["Lê Thu Hà", 1, "Chờ chấm (1)", "3/4,5", 2, "13/12/2026 09:12"], ["Phạm Quốc Bảo", 1, "Đã chấm", "4/4,5", 0, "13/12/2026 09:30"], ["Đỗ Gia Huy", 1, "Đã chấm", "2,5/4,5", 7, "13/12/2026 09:41"]].map(function (r) { return '<tr style="border-top:1px solid rgba(241,212,217,.5)"><td style="padding:12px;font-weight:700">' + r[0] + '</td><td style="padding:12px">' + r[1] + '</td><td style="padding:12px">' + r[2] + '</td><td style="padding:12px">' + r[3] + '</td><td style="padding:12px">' + r[4] + '</td><td style="padding:12px">' + r[5] + '</td><td style="padding:12px"><a style="font-weight:700;color:var(--ev-accent-dark);text-decoration:underline">Xem / chấm</a></td></tr>'; }).join("") : '<tr><td colspan="7" style="padding:16px" class="muted sm">Chưa có ai làm bài.</td></tr>';
+    return shell('<div>' + BACK("exam", "Kiểm tra giữa kỳ Toán 12") + '<h1 style="font-size:24px;font-weight:800;margin-top:4px">Chấm bài và kết quả</h1></div>' +
+      '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="card pink"><p class="muted xs">Lượt đã nộp</p><p style="font-size:24px;font-weight:800">' + (state.sample ? 3 : 0) + '</p></div><div class="card mauve"><p class="muted xs">Điểm trung bình (đã chấm xong)</p><p style="font-size:24px;font-weight:800">' + (state.sample ? "3,25" : "—") + '</p></div><div class="card"><p class="muted xs">Câu tự luận chờ chấm</p><p style="font-size:24px;font-weight:800">' + (state.sample ? 1 : 0) + '</p></div></div>' +
+      banner("info", "Về cột “Rời trang”", "Đây là số lần trình duyệt báo học viên chuyển tab hoặc thoát toàn màn hình. Chỉ mang tính tham khảo (có thể do thông báo, mất mạng…), không phải bằng chứng gian lận.") +
+      '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;min-width:640px;text-align:left;font-size:14px;border-collapse:collapse"><thead style="background:var(--ev-mauve);font-size:12px"><tr><th style="padding:12px">Học viên</th><th style="padding:12px">Lượt</th><th style="padding:12px">Trạng thái</th><th style="padding:12px">Điểm</th><th style="padding:12px">Rời trang</th><th style="padding:12px">Nộp lúc</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (state.sample ? '<div class="card"><h2>Phân tích từng câu hỏi</h2><p class="muted xs" style="margin-top:4px">Tính trên 12 lượt đã nộp và chấm xong. “Tỉ lệ đạt” thấp nghĩa là câu khó. “Độ phân biệt” so nhóm 27% điểm cao với nhóm 27% điểm thấp; gần 0 hoặc âm nghĩa là câu không phân biệt được học viên giỏi và yếu. Chỉ là số liệu tham khảo.</p><div style="overflow-x:auto;margin-top:12px"><table style="width:100%;min-width:480px;text-align:left;font-size:14px;border-collapse:collapse"><thead style="background:var(--ev-mauve);font-size:12px"><tr><th style="padding:8px">Câu</th><th style="padding:8px">Nội dung</th><th style="padding:8px">Tỉ lệ đạt</th><th style="padding:8px">Độ phân biệt</th><th style="padding:8px">Gợi ý</th></tr></thead><tbody><tr style="border-top:1px solid var(--ev-blush)"><td style="padding:8px;font-weight:800">1</td><td style="padding:8px">1 + 1 = ?</td><td style="padding:8px">100%</td><td style="padding:8px">0,00</td><td class="xs" style="padding:8px;font-weight:800;color:var(--ev-accent-dark)">Rất dễ</td></tr><tr style="border-top:1px solid var(--ev-blush)"><td style="padding:8px;font-weight:800">2</td><td style="padding:8px">Cực trị của hàm bậc ba</td><td style="padding:8px">50%</td><td style="padding:8px">1,00</td><td class="xs" style="padding:8px;font-weight:800;color:var(--ev-accent-dark)"></td></tr><tr style="border-top:1px solid var(--ev-blush)"><td style="padding:8px;font-weight:800">3</td><td style="padding:8px">Tiệm cận ngang</td><td style="padding:8px">58%</td><td style="padding:8px">0,03</td><td class="xs" style="padding:8px;font-weight:800;color:var(--ev-accent-dark)">Xem lại câu này</td></tr></tbody></table></div></div>' : '') +
+      (state.sample ? '<div class="card"><h2>Bài của Lê Thu Hà (lượt 1)</h2><p class="sm" style="font-weight:700;margin-top:12px">Trình bày các bước khảo sát hàm bậc ba.</p><p class="sm" style="background:var(--ev-cream);padding:12px;border-radius:16px;margin-top:8px">Tìm tập xác định, tính đạo hàm, lập bảng biến thiên rồi vẽ đồ thị…</p><div class="row" style="flex-wrap:wrap;gap:12px;margin-top:12px;align-items:flex-end"><div style="width:120px">' + FLD("Điểm (tối đa 3)", "2") + '</div><div class="grow" style="min-width:180px">' + FLD("Nhận xét", "Thiếu phần giới hạn.") + '</div><button class="btn sec">Lưu điểm</button></div></div>' : ''));
+  };
+
+
+  V.settings = function () {
+    return shell('<div style="max-width:560px;display:flex;flex-direction:column;gap:20px"><h1 style="font-size:24px;font-weight:800">Cài đặt</h1>' +
+      '<div class="card"><h2 style="margin-bottom:16px">Đổi mật khẩu</h2><div style="display:flex;flex-direction:column;gap:12px">' + FLD("Mật khẩu mới") + FLD("Nhập lại mật khẩu mới") + '<button class="btn block">Đổi mật khẩu</button></div></div>' +
+      '<div class="card"><h2 style="margin-bottom:16px">Xác thực hai lớp (2FA)</h2>' + (state.sample ?
+        banner("success", "Xác thực hai lớp đang BẬT", "") + '<p class="muted sm" style="margin:12px 0">Để tắt, nhập mã 6 số hiện tại trong ứng dụng xác thực của bạn.</p>' + FLD("Mã 6 số", "••••••") + '<button class="btn block" style="margin-top:12px">Tắt xác thực hai lớp</button>' :
+        '<p class="muted sm" style="margin-bottom:12px">Thêm một lớp bảo vệ: ngoài mật khẩu, bạn cần mã 6 số từ ứng dụng xác thực (Google Authenticator, Authy, 1Password…). Khuyến nghị bật cho tài khoản giáo viên và quản trị.</p><button class="btn block">Bật xác thực hai lớp</button>') +
+      banner("info", "Chưa thử với Supabase thật", "2FA dùng Supabase Auth MFA và chưa có mã khôi phục dự phòng. Hãy thử trên tài khoản không phải quản trị trước (xem docs/SECURITY.md).") + '</div></div>');
+  };
+
+
+  V.community = function () {
+    var mine = state.sample ? '<ul class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><li><div class="card" style="cursor:pointer" data-go="class"><p style="font-weight:800">Toán 12A1</p><p class="muted sm" style="margin-top:4px">Lớp luyện thi tốt nghiệp</p></div></li></ul>' : '<div class="card pink row">' + mascot(72, "thinking") + '<p class="sm">Bạn chưa tạo lớp nào.</p></div>';
+    var joined = state.sample ? '<ul class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><li><div class="card" style="cursor:pointer" data-go="class"><p style="font-weight:800">Vật lý 12B2</p></div></li></ul>' : '<div class="card pink row">' + mascot(72, "thinking") + '<p class="sm">Bạn chưa tham gia lớp nào. Nhập mã lớp ở khung bên dưới.</p></div>';
+    return shell(head("Cộng đồng và lớp học", "Lớp học, bài đăng, giao bài và nộp bài.") + '<h2 style="font-size:18px;font-weight:800">Lớp tôi dạy</h2>' + mine + '<h2 style="font-size:18px;font-weight:800">Lớp tôi tham gia</h2>' + joined +
+      '<div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="card"><h2 style="margin-bottom:12px">Tham gia lớp bằng mã</h2><div style="display:flex;flex-direction:column;gap:12px">' + FLD("Mã lớp do giáo viên cung cấp", "A1B2C3D4E5F6") + '<button class="btn block">Tham gia lớp</button></div></div><div class="card"><h2 style="margin-bottom:12px">Tạo lớp mới</h2><div style="display:flex;flex-direction:column;gap:12px">' + FLD("Tên lớp") + FLD("Mô tả", "", 56) + '<button class="btn block">Tạo lớp</button></div></div></div>');
+  };
+
+  V["class"] = function () {
+    var posts = state.sample ? [["Cô Minh Anh (giáo viên)", "Cả lớp nhớ nộp Bài 1 trước thứ Sáu nhé.", "13/12/2026 08:00"], ["Lê Thu Hà", "Em chào cô ạ, em chưa hiểu câu 3 phần cực trị.", "13/12/2026 09:12"]].map(function (p) { return '<li style="background:var(--ev-cream);border-radius:16px;padding:12px"><div class="row" style="justify-content:space-between"><p class="muted xs"><b style="color:var(--ev-plum)">' + p[0] + '</b> · ' + p[2] + '</p><span class="xs" style="font-weight:700;color:var(--ev-bad)">Xóa</span></div><p class="sm" style="margin-top:4px">' + p[1] + '</p></li>'; }).join("") : '<li class="muted sm">Chưa có bài đăng nào.</li>';
+    return shell('<div>' + BACK("community", "Cộng đồng và lớp học") + '<h1 style="font-size:24px;font-weight:800;margin-top:4px">Toán 12A1</h1><p class="muted sm" style="margin-top:8px">Lớp luyện thi tốt nghiệp</p></div>' +
+      '<div class="grid g3"><div style="display:flex;flex-direction:column;gap:16px;grid-column:span 2"><div class="card"><h2>Bài tập (' + (state.sample ? 2 : 0) + ')</h2>' + (state.sample ? '<ul style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><li style="background:var(--ev-cream);border-radius:16px;padding:12px;cursor:pointer" data-go="assignment"><p style="font-weight:700">Bài 1: Khảo sát hàm số</p><p class="muted xs">Hạn: 18/12/2026 23:59 · 10 điểm</p></li><li style="background:var(--ev-cream);border-radius:16px;padding:12px;cursor:pointer" data-go="assignment"><p style="font-weight:700">Bài 2: Mũ và logarit</p><p class="muted xs">Không có hạn nộp · 10 điểm</p></li></ul>' : '<p class="muted sm" style="margin-top:12px">Chưa có bài tập nào.</p>') + '</div>' +
+      '<div class="card"><h2>Bảng tin lớp</h2><div style="display:flex;flex-direction:column;gap:12px;margin:12px 0">' + FLD("Chia sẻ với lớp", "", 64) + '<button class="btn sec">Đăng bài</button></div><ul style="display:flex;flex-direction:column;gap:12px">' + posts + '</ul></div></div>' +
+      '<div style="display:flex;flex-direction:column;gap:16px"><div class="card pink"><h2>Mã tham gia lớp</h2><p style="margin:8px 0;background:#fff;border-radius:16px;padding:12px;text-align:center;font-family:monospace;font-size:20px;font-weight:800;letter-spacing:.12em">7F3A9C21B4E0</p><p class="muted xs">Ai có mã này đều vào được lớp. Đổi mã nếu bị lộ; mã cũ hết hiệu lực nhưng thành viên hiện tại vẫn ở lại.</p><button class="btn sec" style="margin-top:12px">Đổi mã mới</button></div>' +
+      '<div class="card"><h2 style="margin-bottom:12px">Giao bài tập</h2><div style="display:flex;flex-direction:column;gap:12px">' + FLD("Tên bài tập") + FLD("Yêu cầu", "", 64) + '<div class="grid gs">' + FLD("Điểm tối đa", "10") + FLD("Hạn nộp (giờ VN)", "") + '</div><button class="btn block">Giao bài tập</button></div></div>' +
+      '<div class="card"><h2>Thành viên (' + (state.sample ? 2 : 0) + ')</h2><ul class="list sm" style="margin-top:8px">' + (state.sample ? '<li class="row"><span class="grow">Lê Thu Hà</span><span class="xs" style="font-weight:700;color:var(--ev-bad)">Mời ra</span></li><li class="row"><span class="grow">Đỗ Gia Huy</span><span class="xs" style="font-weight:700;color:var(--ev-bad)">Mời ra</span></li>' : '<li class="muted">Chưa có học viên.</li>') + '</ul></div></div></div>');
+  };
+
+  V.assignment = function () {
+    return shell('<div>' + BACK("class", "Lớp học") + '<h1 style="font-size:24px;font-weight:800;margin-top:4px">Bài 1: Khảo sát hàm số</h1><p class="muted xs">Hạn nộp: 18/12/2026 23:59 · tối đa 10 điểm</p><p class="sm" style="margin-top:12px;max-width:640px">Khảo sát và vẽ đồ thị hàm số y = x³ − 3x. Trình bày đủ các bước.</p></div>' +
+      '<h2 style="font-size:18px;font-weight:800">Bài nộp (' + (state.sample ? 2 : 0) + ')</h2>' + (state.sample ? [["Lê Thu Hà", "Tập xác định D = R. y′ = 3x² − 3 …", "Nộp muộn", "8,5", "Tốt, thiếu giới hạn."], ["Đỗ Gia Huy", "Em làm như sau: bảng biến thiên …", "", "", ""]].map(function (r) { return '<div class="card"><p style="font-weight:800">' + r[0] + (r[2] ? ' <span class="pill" style="background:#fffbeb;color:var(--ev-warn)">' + r[2] + '</span>' : '') + '</p><p class="muted xs">Nộp lúc 17/12/2026 10:20</p><p class="sm" style="background:var(--ev-cream);padding:12px;border-radius:16px;margin-top:8px">' + r[1] + '</p><div class="row" style="flex-wrap:wrap;gap:12px;margin-top:12px;align-items:flex-end"><div style="width:120px">' + FLD("Điểm (tối đa 10)", r[3]) + '</div><div class="grow" style="min-width:180px">' + FLD("Nhận xét", r[4]) + '</div><button class="btn sec">Lưu điểm</button></div></div>'; }).join("") : '<p class="muted sm">Chưa có học viên nào nộp bài.</p>') +
+      banner("info", "Góc nhìn học viên", "Học viên thấy ô nhập bài làm, được nộp lại cho đến khi bài được chấm; sau khi chấm thì khóa và hiện điểm kèm nhận xét."));
+  };
+
+  V.feedback = function () {
+    var R = [["Báo lỗi", "Đang xử lý", "Lỗi nút nộp bài", "Bấm nộp bài không phản hồi trên điện thoại.", "Đã tái hiện, đang sửa."], ["Đề xuất tính năng", "Mới gửi", "Thêm chế độ tối", "Mong có giao diện tối để học buổi tối.", ""]];
+    var list = state.sample ? R.map(function (r) { return '<div class="card" style="padding:16px"><div class="row" style="flex-wrap:wrap;gap:8px"><span class="pill">' + r[0] + '</span><span class="pill pk">' + r[1] + '</span><span class="muted xs">13/12/2026 09:12</span></div><p style="font-weight:800;margin-top:8px">' + r[2] + '</p><p class="sm" style="margin-top:4px">' + r[3] + '</p>' + (r[4] ? '<p class="sm" style="background:var(--ev-cream);padding:12px;border-radius:16px;margin-top:8px"><b>Phản hồi: </b>' + r[4] + '</p>' : '') + '</div>'; }).join("") : '<p class="muted sm">Chưa có báo cáo nào.</p>';
+    return shell(head("Góp ý và báo lỗi", "Cho chúng tôi biết điều gì chưa ổn hoặc bạn muốn có thêm gì.") +
+      '<div class="grid g3"><div class="card"><h2 style="margin-bottom:12px">Gửi báo cáo mới</h2><div style="display:flex;flex-direction:column;gap:12px">' + FLD("Loại", "Báo lỗi") + FLD("Tiêu đề") + FLD("Mô tả (bạn đã làm gì, mong đợi gì, thấy gì)", "", 96) + FLD("Trang liên quan (không bắt buộc)") + '<p class="muted xs">Đừng dán mật khẩu hay thông tin cá nhân nhạy cảm vào báo cáo.</p><button class="btn block">Gửi báo cáo</button></div></div>' +
+      '<div style="display:flex;flex-direction:column;gap:12px;grid-column:span 2"><h2 style="font-size:18px;font-weight:800">Báo cáo của bạn</h2>' + list + '<p class="muted xs">Quản trị viên thấy tất cả báo cáo, đổi trạng thái và ghi phản hồi; người gửi nhận thông báo khi trạng thái đổi.</p></div></div>');
+  };
+
+
+  V.ai = function () {
+    var ready = state.sample;
+    var status = ready ? '<p class="muted xs">Đã dùng 3/20 lượt trong giờ qua. Nội dung câu hỏi được gửi tới nhà cung cấp AI đã cấu hình; đừng nhập thông tin cá nhân nhạy cảm. Hệ thống không lưu nội dung hội thoại, chỉ lưu số lượt dùng.</p>'
+      : banner("warn", "Chưa cấu hình nhà cung cấp AI", "Quản trị viên cần đặt AI_BASE_URL và AI_MODEL trên máy chủ. Có thể dùng mô hình chạy cục bộ (Ollama) hoặc dịch vụ có gói miễn phí. Xem README.") + banner("info", "Tính năng AI đang tắt", "Super Admin cần bật ai.enabled trong cài đặt hệ thống. Mặc định tắt để không phát sinh chi phí ngoài ý muốn.");
+    var tutor = ready ? '<div style="display:flex;flex-direction:column;gap:12px">' + FLD("Bạn muốn hỏi gì?", "Giải thích vì sao đạo hàm dương thì hàm số đồng biến?", 88) + '<button class="btn block">Hỏi gia sư AI</button><span class="pill" style="align-self:flex-start">Do AI tạo, có thể sai. Hãy kiểm tra lại trước khi dùng.</span><div class="sm" style="background:var(--ev-cream);border-radius:16px;padding:16px;white-space:pre-wrap">Nếu f′(x) > 0 trên một khoảng thì độ dốc của tiếp tuyến luôn dương, nên khi x tăng thì f(x) cũng tăng.\n\nCụ thể, theo định lý giá trị trung bình: với x1 < x2 tồn tại c ở giữa sao cho f(x2) − f(x1) = f′(c)(x2 − x1) > 0.</div></div>' : '<p class="muted sm">Chưa sẵn sàng.</p>';
+    var draft = ready ? '<div style="display:flex;flex-direction:column;gap:12px">' + FLD("Chủ đề / phạm vi kiến thức", "Tính đơn điệu của hàm số", 64) + '<div class="grid gs">' + FLD("Số câu", "5") + FLD("Mức độ", "Thông hiểu") + '</div><p class="muted xs">AI chỉ soạn bản nháp để bạn đọc. Nó không tự lưu vào ngân hàng câu hỏi; bạn tự kiểm tra rồi nhập từng câu.</p><button class="btn block">Soạn bản nháp câu hỏi</button></div>' : '<p class="muted sm">Chưa sẵn sàng.</p>';
+    return shell(head("AI Studio", "Trợ lý chỉ đưa ra gợi ý để bạn đọc. AI không tự thay đổi dữ liệu của bạn.") + status +
+      '<div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h2 style="margin-bottom:12px">Gia sư AI</h2>' + tutor + '</div><div class="card"><h2 style="margin-bottom:12px">Soạn nháp câu hỏi trắc nghiệm</h2>' + draft + '</div></div>' +
+      '<p class="muted xs">Chưa có: dẫn chiếu tài liệu trong Thư viện (cần trích xuất văn bản từ tệp), tạo bài giảng, chấm bài tự luận bằng AI, phân tích tài liệu.</p>');
+  };
+
+  V.canva = function () {
+    var out = state.sample ? '<p class="sm" style="background:#f0fdf4;color:var(--ev-ok);border-radius:16px;padding:12px;font-weight:700">Đã tạo tệp .pptx và tải xuống.</p>' : '';
+    return shell(head("Canva Studio", "Biến dàn ý thành bộ slide để trình chiếu hoặc chỉnh tiếp ở công cụ thiết kế khác.") +
+      banner("info", "Chưa kết nối tài khoản Canva", "Hiện có tính năng tạo tệp .pptx trực tiếp (không cần tài khoản nào). Mở tệp bằng PowerPoint, Google Slides, hoặc nhập vào Canva. Kết nối Canva bằng OAuth cần đăng ký ứng dụng Canva Connect và chưa được làm.") +
+      '<div class="card"><h2 style="margin-bottom:12px">Tạo bộ slide từ dàn ý</h2><div style="display:flex;flex-direction:column;gap:12px"><div class="field">Dàn ý bài trình bày<div class="in-ctl" style="min-height:230px;align-items:flex-start;padding-top:10px;font-family:monospace;font-size:13px;white-space:pre"># Tên bài trình bày\n## Mục tiêu bài học\n- Hiểu khái niệm chính\n- Làm được bài tập cơ bản\n## Nội dung 1\n- Ý thứ nhất\n- Ý thứ hai\n## Tổng kết\n- Nhắc lại ý chính</div></div><p class="muted xs">Dòng bắt đầu bằng # là tên bài, ## là tiêu đề mỗi slide, - là ý chính. Tối đa 40 slide, 12 ý mỗi slide.</p>' + out + '<button class="btn block">⬇ Tạo và tải tệp PowerPoint</button></div></div>' +
+      '<p class="muted xs">Chưa có: chèn hình ảnh, biểu đồ, công thức toán; chọn mẫu giao diện khác; lưu lịch sử; nhập dàn ý từ tài liệu trong Thư viện.</p>');
+  };
+
+  /* ---- điều khiển ---- */
+  var frame = $("#frame");
+  function render() {
+    var keepTop = frame.scrollTop;
+    frame.innerHTML = (V[state.page] || V.landing)();
+    frame.scrollTop = keepTop;
+    frame.dataset.device = state.device;
+    document.querySelectorAll("#pages .chip").forEach(function (b) { b.setAttribute("aria-current", b.dataset.p === state.page ? "page" : "false"); if (b.dataset.p !== state.page) b.removeAttribute("aria-current"); });
+    document.querySelectorAll("[data-dev]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.dev === state.device)); });
+    document.querySelectorAll("[data-sample]").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.sample === "1") === state.sample)); });
+  }
+  function go(p) { if (!V[p]) return; state.page = p; state.menu = false; if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p); frame.scrollTop = 0; render(); }
+
+  $("#pages").innerHTML = PAGES.map(function (p) { return '<button class="chip" data-p="' + p[0] + '">' + esc(p[1]) + '</button>'; }).join("");
+  $("#pages").addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (b) go(b.dataset.p); });
+  document.addEventListener("click", function (e) {
+    var d = e.target.closest("[data-dev]"); if (d) { state.device = d.dataset.dev; render(); return; }
+    var s = e.target.closest("[data-sample]"); if (s) { state.sample = s.dataset.sample === "1"; render(); return; }
+  });
+  frame.addEventListener("click", function (e) {
+    if (e.target.closest("#collapse")) { state.collapsed = !state.collapsed; render(); return; }
+    if (e.target.closest("#menu") || e.target.closest("#menu2")) { state.menu = !state.menu; render(); if (state.menu) frame.scrollTop = 0; return; }
+    var pk = e.target.closest("[data-pick]"); if (pk) { state.pick = +pk.dataset.pick; render(); return; }
+    var fl = e.target.closest("[data-flag]"); if (fl) { state.flag = !state.flag; render(); return; }
+    var rv = e.target.closest("[data-reveal]"); if (rv) { state.revealed = rv.dataset.reveal === "1"; render(); return; }
+    var g = e.target.closest("[data-go]"); if (g) go(g.dataset.go);
+  });
+  window.addEventListener("hashchange", function () { var h = location.hash.slice(1); if (V[h] && h !== state.page) { state.page = h; render(); } });
+
+  /* ---- ghi chú ---- */
+  var notes = $("#notes");
+  try { notes.value = localStorage.getItem("ev-preview-notes") || ""; } catch (e) {}
+  notes.addEventListener("input", function () { try { localStorage.setItem("ev-preview-notes", notes.value); } catch (e) {} });
+  $("#copy").addEventListener("click", function () {
+    var done = function (ok) { $("#copied").textContent = ok ? "Đã sao chép" : "Hãy bôi đen và sao chép thủ công"; };
+    notes.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(notes.value).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  });
+
+  $("#ver").textContent = VERSION;
+  $("#log").innerHTML = CHANGELOG.map(function (c) { return '<li><b>' + esc(c[0]) + '</b> <span>' + esc(c[1]) + '</span></li>'; }).join("");
+  var h0 = location.hash.slice(1); if (V[h0]) state.page = h0;
+  render();
+})();
+</script>

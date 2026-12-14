@@ -1,0 +1,31 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Dùng: Render Dashboard → New → Blueprint → chọn repo GitHub này.
+# Lưu ý: biến NEXT_PUBLIC_* được gắn vào mã lúc BUILD, nên phải điền trước khi deploy
+# và phải deploy lại nếu đổi giá trị.
+services:
+  - type: web
+    name: eduverse
+    runtime: node
+    plan: free            # gói miễn phí tự ngủ khi không có truy cập; lần mở đầu tiên sẽ chậm
+    region: singapore     # gần Việt Nam nhất
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true      # tự deploy mỗi khi push lên nhánh chính
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false       # điền trên Dashboard, không commit giá trị thật
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      # CSP có nonce luôn bật chặn thật. Chỉ đặt "true" khi cần gỡ lỗi tạm thời (chuyển sang chế độ chỉ báo, không chặn).
+      - key: CSP_REPORT_ONLY
+        value: "false"
+      # AI (tùy chọn). Điền trên Dashboard nếu muốn dùng AI Studio.
+      - key: AI_BASE_URL
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: AI_API_KEY
+        sync: false

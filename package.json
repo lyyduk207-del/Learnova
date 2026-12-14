@@ -1,0 +1,42 @@
+{
+  "name": "eduverse",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test src/modules/access/roles.test.ts src/modules/library/validation.test.ts src/modules/library/taxonomy.test.ts src/modules/learning/progress.test.ts src/modules/exams/questions.test.ts src/modules/ai/gateway.test.ts src/modules/slides/slides.test.ts src/modules/exams/bulk.test.ts src/modules/attachments/validation.test.ts src/lib/monitoring/scrub.test.ts src/lib/security/csp.test.ts",
+    "loadtest": "node scripts/loadtest.mjs"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.91.0",
+    "next": "16.5.1",
+    "pptxgenjs": "4.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.6"
+  },
+  "overrides": {
+    "image-size": "^2.0.3"
+  }
+}
